@@ -1,0 +1,16 @@
+- id: 'upozornenie_zatvorit_okna_rano'
+  alias: "Ráno: Zatvoriť okná (Teplota stúpa)"
+  description: "Upozornenie na mobil, keď ranná teplota začne stúpať nad limit."
+  trigger:
+    - platform: template
+      value_template: "{{ states('sensor.vonku_teplota') | float > states('sensor.tasmota_ds18b20_4_temperature_2') | float }}"
+  condition:
+    - condition: time
+      after: "06:30:00"
+      before: "11:00:00"
+  action:
+    - service: notify.notify
+      data:
+        title: "☀️ Vonku sa otepľuje"
+        message: "Vonkajšia teplota dosiahla {{ states('sensor.vonku_teplota') }}°C. Je čas zatvoriť okná!"
+  mode: single

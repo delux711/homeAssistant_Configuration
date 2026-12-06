@@ -1,0 +1,22 @@
+# Secrets and Home Assistant runtime state
+secrets.yaml
+.storage/
+.cloud/
+
+# Databases and logs
+*.db
+*.db-*
+*.log
+*.log.*
+
+# Generated runtime data
+tts/
+deps/
+__pycache__/
+*.pyc
+
+# Existing backup archives
+backup/
+backups/
+*.tar
+*.tar.gz

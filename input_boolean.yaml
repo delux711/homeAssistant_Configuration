@@ -1,0 +1,16 @@
+pohyb_hore_state:
+  name: "Pohyb hore (interný stav)"
+  initial: off
+
+upozornenie_na_chlad_aktivovane:
+  name: "Upozornenie na chlad aktivované"
+  initial: off
+
+upozornenie_od_pohybu:
+  name: "Upozornenie od pohybu"
+  initial: off
+
+cirkulacka_povolena:
+  name: "Cirkulačka povolená"
+  initial: on
+

@@ -1,0 +1,2 @@
+Zisti ci je konfiguracia yaml spravna:
+sudo docker exec -it homeassistant python3 -m homeassistant --script check_config -c /config

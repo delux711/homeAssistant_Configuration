@@ -1,0 +1,49 @@
+- id: '1745184575079'
+  alias: Upozornenie na pokles teploty vonku
+  mode: single
+  trigger:
+    - platform: time_pattern
+      minutes: "/10"
+  condition:
+    - condition: or
+      conditions:
+        - condition: template
+          value_template: >
+            {{ states('sensor.vonku_teplota') | float(0)
+               < (states('sensor.vonku_teplota_priemer_30m') | float(0) - 2) }}
+        - condition: numeric_state
+          entity_id: sensor.vonku_teplota
+          below: 16
+    - condition: state
+      entity_id: input_boolean.upozornenie_na_chlad_aktivovane
+      state: 'off'
+  action:
+    - service: notify.mobile_app_clt_l29
+      data:
+        title: "Zatvor okná"
+        message: >
+          Vonku začína byť chladno – aktuálna teplota je
+          {{ states('sensor.vonku_teplota') }} °C.
+    - service: input_boolean.turn_on
+      target:
+        entity_id: input_boolean.upozornenie_na_chlad_aktivovane
+- id: '1745248693221'
+  alias: Mobil nie som doma
+  description: Notifikacia pri opusteni zony Home
+  use_blueprint:
+    path: homeassistant/notify_leaving_zone.yaml
+    input:
+      person_entity: person.dom
+      zone_entity: zone.home
+      notify_device: f85f47a2bc1bf9c9b0f46631f39c64dc
+- id: '1759869762663'
+  alias: Push sprava test
+  trigger:
+    - platform: state
+      entity_id: input_button.obnov_kurenie
+  action:
+    - service: notify.mobile_app_clt_l29
+      data:
+        message: Moja message
+        title: Moj title
+  mode: single

@@ -1,0 +1,40 @@
+- alias: Žltá kontrolka pri pohybe hore
+  description: "Zapne virtuálnu žiarovku, keď senzor pohybu hore je on"
+  trigger:
+    - platform: state
+      entity_id: binary_sensor.pohyb_hore
+      to: "on"
+  action:
+    - service: light.turn_on
+      target:
+        entity_id: light.ziarovka_pohyb_hore
+    - delay: "00:00:05"
+    - service: light.turn_off
+      target:
+        entity_id: light.ziarovka_pohyb_hore
+  mode: restart
+
+- alias: "LED kopíruje pohyb"
+  description: "LED sa rozsvieti, keď je pohyb hore"
+  trigger:
+    - platform: state
+      entity_id: input_boolean.pohyb_hore_state
+  action:
+    - choose:
+        - conditions:
+            - condition: state
+              entity_id: input_boolean.pohyb_hore_state
+              state: "on"
+          sequence:
+            - service: switch.turn_on
+              target:
+                entity_id: switch.tasmota_led
+        - conditions:
+            - condition: state
+              entity_id: input_boolean.pohyb_hore_state
+              state: "off"
+          sequence:
+            - service: switch.turn_off
+              target:
+                entity_id: switch.tasmota_led
+  mode: single

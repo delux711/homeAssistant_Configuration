@@ -1,0 +1,9 @@
+- trigger:
+    - platform: time_pattern
+      minutes: "/10"  # každých 10 minút
+  sensor:
+    - name: "Vonku Teplota"
+      state: "{{ state_attr('weather.ikromp1', 'temperature') }}"
+      unit_of_measurement: "°C"
+      attributes:
+        updated_at: "{{ now().isoformat() }}"

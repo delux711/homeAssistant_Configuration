@@ -1,0 +1,115 @@
+- id: '1742216370901'
+  alias: Obnov kúrenie
+  description: ''
+  triggers:
+  - trigger: state
+    entity_id:
+    - input_button.obnov_kurenie
+  conditions: []
+  actions:
+  - action: switch.turn_off
+    metadata: {}
+    data: {}
+    target:
+      entity_id:
+      - switch.tasmota_tasmota2_2
+      - switch.tasmota_tasmota4_2
+      - switch.tasmota_tasmota3_2
+      - switch.tasmota_7
+      - switch.tasmota_8
+      - switch.tasmota_6
+  mode: single
+- id: '1743848408245'
+  alias: Obnov kúrenie čas
+  description: ''
+  triggers:
+  - trigger: event
+    event_type: timer.finished
+    event_data:
+      entity_id: timer.obnov_kurenie
+  conditions: []
+  actions:
+  - action: switch.turn_off
+    metadata: {}
+    data: {}
+    target:
+      entity_id:
+      - switch.tasmota_tasmota2_2
+      - switch.tasmota_tasmota4_2
+      - switch.tasmota_tasmota3_2
+      - switch.tasmota_7
+      - switch.tasmota_8
+      - switch.tasmota_6
+  mode: single
+- id: '1744319221874'
+  alias: Satnik_vypne_kurenie_hystereza
+  description: ''
+  triggers:
+  - entity_id:
+    - sensor.tasmota_ds18b20_5_temperature_2
+    - input_number.teplota_test
+    trigger: state
+  conditions: []
+  actions:
+  - variables:
+      prah: '{{ states(''input_number.teplota_test'') | float(0) }}'
+      teplota: '{{ states(''sensor.tasmota_ds18b20_5_temperature_2'') | float(0) }}'
+      hyster: 0.5
+  - choose:
+    - conditions:
+      - condition: template
+        value_template: '{{ teplota > (prah + hyster) }}'
+      sequence:
+      - action: switch.turn_on
+        target:
+          entity_id:
+          - switch.tasmota_7
+          - switch.tasmota_6
+        data: {}
+    - conditions:
+      - condition: template
+        value_template: '{{ teplota < (prah - hyster) }}'
+      sequence:
+      - action: switch.turn_off
+        target:
+          entity_id:
+          - switch.tasmota_7
+          - switch.tasmota_6
+        data: {}
+  mode: single
+- id: 8582912ee6eb4171b34780de5f3d8856
+  alias: Regulacia kurenia - Detska Lenka (s hysterézou)
+  description: Regulacia ventilu podla izbovej teploty a teploty rozdelovaca
+  mode: single
+  trigger:
+  - platform: state
+    entity_id:
+    - sensor.tasmota_ds18b20_2_temperature_2
+    - sensor.tasmota_ds18b20_5_temperature_2
+    - input_number.teplota_dedska_lenka
+  action:
+  - choose:
+    - conditions:
+      - condition: template
+        value_template: "{{ states('sensor.tasmota_ds18b20_2_temperature_2') | float(0)\n
+          \  >= (states('input_number.teplota_dedska_lenka') | float(0) + 0.3) }}\n"
+      - condition: numeric_state
+        entity_id: sensor.tasmota_ds18b20_5_temperature_2
+        above: 28
+      sequence:
+      - service: switch.turn_on
+        target:
+          entity_id: switch.tasmota_tasmota2_2
+    - conditions:
+      - condition: or
+        conditions:
+        - condition: template
+          value_template: "{{ states('sensor.tasmota_ds18b20_2_temperature_2') | float(0)\n
+            \  <= (states('input_number.teplota_dedska_lenka') | float(0) - 0.3) }}\n"
+        - condition: numeric_state
+          entity_id: sensor.tasmota_ds18b20_5_temperature_2
+          below: 28
+      sequence:
+      - service: switch.turn_off
+        target:
+          entity_id: switch.tasmota_tasmota2_2

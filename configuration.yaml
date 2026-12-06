@@ -1,0 +1,21 @@
+
+# Loads default set of integrations. Do not remove.
+default_config:
+
+# Load frontend themes from the themes folder
+frontend:
+  themes: !include_dir_merge_named themes
+
+automation: !include_dir_merge_list automations/
+
+# Scripts and scenes
+# script: !include scripts.yaml
+# scene: !include scenes.yaml
+
+# Custom templates (napr. binary senzory)
+template: !include_dir_merge_list templates/
+
+# Vlastné premenné (input_boolean)
+input_boolean: !include input_boolean.yaml
+
+sensor: !include sensors.yaml

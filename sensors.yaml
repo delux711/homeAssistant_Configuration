@@ -1,0 +1,7 @@
+- platform: statistics
+  name: Vonku Teplota Priemer 30m
+  entity_id: sensor.vonku_teplota
+  state_characteristic: mean
+  sampling_size: 10
+  max_age:
+    minutes: 30

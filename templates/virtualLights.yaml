@@ -1,0 +1,33 @@
+- binary_sensor:
+    - name: "Indikátor svetiel / alarmu"
+      unique_id: indikator_svetiel_alarm
+      icon: mdi:lightbulb-group
+      state: >
+        {{ is_state('light.yeelight_colora_0xe8678c5', 'on')
+           or is_state('switch.svetlo_kuchyna', 'on')
+           or is_state('light.svetlo_obyvacka', 'on')
+           or is_state('input_boolean.pohyb_hore_state', 'on') }}
+
+    - name: "Svetlá doma zapnuté"
+      default_entity_id: binary_sensor.svetla_doma_zapnute
+      unique_id: svetla_doma_zapnute
+      icon: mdi:lightbulb-group
+      state: >
+        {% set ids = [
+          'light.svetlo_obyvacka',
+          'light.yeelight_colora_0xe8678c5',
+          'light.esp8266_test_esp01_led',
+          'light.esp8266_test_esp01_pwm_led',
+          'switch.svetlo_obyvacka',
+          'switch.svetlo_obyvacka_38',
+          'switch.svetlo_obyvacka_9',
+          'switch.svetlo_kuchyna',
+          'switch.svetlo_spalna'
+        ] %}
+        {% set lights = expand(ids) | list %}
+        {% if lights | count != ids | count
+              or lights | selectattr('state', 'in', ['unknown', 'unavailable']) | list | count > 0 %}
+          {{ none }}
+        {% else %}
+          {{ lights | selectattr('state', 'eq', 'on') | list | count > 0 }}
+        {% endif %}

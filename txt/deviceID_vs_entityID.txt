@@ -1,0 +1,34 @@
+Z tohoto:
+
+- id: '1740344408441'
+  alias: Zlta zapnut
+  description: 'Zapne svetlo po otvoreni senzora'
+  trigger:
+    - platform: device
+      device_id: 3967cc23a519e48743272a4b45e0ff9d
+      domain: binary_sensor
+      entity_id: 37388c148a0cb902d90343a2d79e7440
+      type: opened
+  action:
+    - platform: device
+      device_id: 58b26241508949c3b4548340d1dba910
+      domain: switch
+      entity_id: 156907b156416af0b1562923957f1fa0
+      type: turn_on
+  mode: single
+
+je nutne spravit toto:
+
+- id: '1740344408441'
+  alias: Zlta zapnut
+  description: 'Zapne svetlo po otvorení senzora'
+  trigger:
+    - platform: state
+      entity_id: binary_sensor.okno_senzor  # nahraď svojim reálnym entity_id
+      to: 'on'
+  action:
+    - service: switch.turn_on
+      target:
+        entity_id: switch.zlta  # nahraď svojim reálnym entity_id zásuvky
+  mode: single
+

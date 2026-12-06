@@ -1,0 +1,42 @@
+alias: Regulacia kurenia - Detska Lenka (s hysterézou)
+description: Regulacia ventilu podla izbovej teploty a teploty rozdelovaca
+mode: single
+
+trigger:
+  - platform: state
+    entity_id:
+      - sensor.tasmota_ds18b20_2_temperature_2
+      - sensor.tasmota_ds18b20_5_temperature_2
+      - input_number.teplota_dedska_lenka
+
+action:
+  - choose:
+      # ZATVOR VENTIL (kurenie OFF)
+      - conditions:
+          - condition: template
+            value_template: >
+              {{ states('sensor.tasmota_ds18b20_2_temperature_2') | float
+                 >= (states('input_number.teplota_dedska_lenka') | float + 0.3) }}
+          - condition: numeric_state
+            entity_id: sensor.tasmota_ds18b20_5_temperature_2
+            above: 28
+        sequence:
+          - service: switch.turn_on
+            target:
+              entity_id: switch.tasmota_tasmota2_2
+
+      # OTVOR VENTIL (kurenie ON)
+      - conditions:
+          - condition: or
+            conditions:
+              - condition: template
+                value_template: >
+                  {{ states('sensor.tasmota_ds18b20_2_temperature_2') | float
+                     <= (states('input_number.teplota_dedska_lenka') | float - 0.3) }}
+              - condition: numeric_state
+                entity_id: sensor.tasmota_ds18b20_5_temperature_2
+                below: 28
+        sequence:
+          - service: switch.turn_off
+            target:
+              entity_id: switch.tasmota_tasmota2_2

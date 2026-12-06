@@ -1,0 +1,152 @@
+- id: cirkulacka_inteligentne_riadenie
+  alias: Cirkulačka – denné a večerné riadenie
+  description: Ranný režim, spustenie pri svetle a večerné vypnutie po 10 minútach tmy.
+  mode: queued
+  max: 20
+  trigger:
+    - platform: time
+      at: "04:45:00"
+      id: skore_rano_zapnut
+    - platform: time
+      at: "04:55:00"
+      id: skore_rano_vypnut
+    - platform: time
+      at: "06:30:00"
+      id: denny_start
+    - platform: time
+      at: "21:00:00"
+      id: vecerna_kontrola
+    - platform: state
+      entity_id:
+        - light.svetlo_obyvacka
+        - light.yeelight_colora_0xe8678c5
+        - light.esp8266_test_esp01_led
+        - light.esp8266_test_esp01_pwm_led
+        - switch.svetlo_obyvacka
+        - switch.svetlo_obyvacka_38
+        - switch.svetlo_obyvacka_9
+        - switch.svetlo_kuchyna
+        - switch.svetlo_spalna
+      to: "on"
+      id: svetlo_zapnute
+    - platform: state
+      entity_id: binary_sensor.svetla_doma_zapnute
+      to: "off"
+      for: "00:10:00"
+      id: vsetky_svetla_zhasnute_10_min
+  action:
+    - choose:
+        - conditions:
+            - condition: trigger
+              id: skore_rano_zapnut
+            - condition: time
+              weekday:
+                - tue
+                - wed
+          sequence:
+            - service: switch.turn_on
+              target:
+                entity_id: switch.cirkulacka_zasuvka_broadlink
+
+        - conditions:
+            - condition: trigger
+              id: skore_rano_vypnut
+            - condition: time
+              weekday:
+                - tue
+                - wed
+            - condition: state
+              entity_id: binary_sensor.svetla_doma_zapnute
+              state: "off"
+          sequence:
+            - service: switch.turn_off
+              target:
+                entity_id: switch.cirkulacka_zasuvka_broadlink
+
+        - conditions:
+            - condition: trigger
+              id: denny_start
+          sequence:
+            - service: switch.turn_on
+              target:
+                entity_id: switch.cirkulacka_zasuvka_broadlink
+
+        - conditions:
+            - condition: trigger
+              id: svetlo_zapnute
+          sequence:
+            - service: switch.turn_on
+              target:
+                entity_id: switch.cirkulacka_zasuvka_broadlink
+
+        - conditions:
+            - condition: trigger
+              id: vecerna_kontrola
+            - condition: state
+              entity_id: binary_sensor.svetla_doma_zapnute
+              state: "off"
+          sequence:
+            - service: switch.turn_off
+              target:
+                entity_id: switch.cirkulacka_zasuvka_broadlink
+
+        - conditions:
+            - condition: trigger
+              id: vecerna_kontrola
+          sequence:
+            - service: switch.turn_on
+              target:
+                entity_id: switch.cirkulacka_zasuvka_broadlink
+
+        - conditions:
+            - condition: trigger
+              id: vsetky_svetla_zhasnute_10_min
+            - condition: template
+              value_template: >
+                {{ now().strftime('%H:%M:%S') >= '21:00:00'
+                   or now().strftime('%H:%M:%S') < '06:30:00' }}
+            - condition: state
+              entity_id: binary_sensor.svetla_doma_zapnute
+              state: "off"
+          sequence:
+            - service: switch.turn_off
+              target:
+                entity_id: switch.cirkulacka_zasuvka_broadlink
+
+- id: cirkulacka_manualny_casovany_cyklus
+  alias: Cirkulačka – manuálny časovaný cyklus
+  description: Spustí čerpadlo na nastavenú dobu po stlačení tlačidla alebo zmene dĺžky.
+  mode: restart
+  trigger:
+    - platform: state
+      entity_id:
+        - input_button.manualne_zapnutie_cirkulacky_na_cas
+        - input_number.circulation_pump_duration
+      id: casovany_start
+    - platform: event
+      event_type: timer.finished
+      event_data:
+        entity_id: timer.circulation_pump_timer
+      id: casovany_koniec
+  action:
+    - choose:
+        - conditions:
+            - condition: trigger
+              id: casovany_koniec
+          sequence:
+            - service: switch.turn_off
+              target:
+                entity_id: switch.cirkulacka_zasuvka_broadlink
+      default:
+        - service: switch.turn_off
+          target:
+            entity_id: switch.cirkulacka_zasuvka_broadlink
+        - service: timer.start
+          target:
+            entity_id: timer.circulation_pump_timer
+          data:
+            duration: "{{ (states('input_number.circulation_pump_duration') | float(0) * 3600) | int }}"
+        - delay: "00:00:10"
+        - service: switch.turn_on
+          target:
+            entity_id: switch.cirkulacka_zasuvka_broadlink
