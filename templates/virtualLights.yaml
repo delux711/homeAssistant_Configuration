@@ -12,54 +12,15 @@
       unique_id: svetla_doma_zapnute
       icon: mdi:lightbulb-group
       state: >
-        {% set ids = [
-          'light.svetlo_obyvacka',
-          'light.yeelight_colora_0xe8678c5',
-          'light.esp8266_test_esp01_led',
-          'light.esp8266_test_esp01_pwm_led',
-          'switch.svetlo_obyvacka',
-          'switch.svetlo_obyvacka_38',
-          'switch.svetlo_obyvacka_9',
-          'switch.svetlo_kuchyna',
-          'switch.svetlo_spalna'
-        ] %}
-        {% set ns = namespace(any_on=false) %}
-        {% for entity_id in ids %}
-          {% if states(entity_id) == 'on' %}
-            {% set ns.any_on = true %}
-          {% endif %}
-        {% endfor %}
-        {{ ns.any_on }}
+        {{ is_state('group.svetla_doma', 'on') }}
       attributes:
         svietiace_entity: >
-          {% set ids = [
-            'light.svetlo_obyvacka',
-            'light.yeelight_colora_0xe8678c5',
-            'light.esp8266_test_esp01_led',
-            'light.esp8266_test_esp01_pwm_led',
-            'switch.svetlo_obyvacka',
-            'switch.svetlo_obyvacka_38',
-            'switch.svetlo_obyvacka_9',
-            'switch.svetlo_kuchyna',
-            'switch.svetlo_spalna'
-          ] %}
-          {{ ids | select('is_state', 'on') | list }}
+          {{ expand('group.svetla_doma')
+             | selectattr('state', 'eq', 'on')
+             | map(attribute='entity_id')
+             | list }}
         neznáme_nedostupné_entity: >
-          {% set ids = [
-            'light.svetlo_obyvacka',
-            'light.yeelight_colora_0xe8678c5',
-            'light.esp8266_test_esp01_led',
-            'light.esp8266_test_esp01_pwm_led',
-            'switch.svetlo_obyvacka',
-            'switch.svetlo_obyvacka_38',
-            'switch.svetlo_obyvacka_9',
-            'switch.svetlo_kuchyna',
-            'switch.svetlo_spalna'
-          ] %}
-          {% set ns = namespace(items=[]) %}
-          {% for entity_id in ids %}
-            {% if states(entity_id) in ['unknown', 'unavailable'] %}
-              {% set ns.items = ns.items + [entity_id] %}
-            {% endif %}
-          {% endfor %}
-          {{ ns.items }}
+          {{ expand('group.svetla_doma')
+             | selectattr('state', 'in', ['unknown', 'unavailable'])
+             | map(attribute='entity_id')
+             | list }}

@@ -17,16 +17,7 @@
       at: "21:00:00"
       id: vecerna_kontrola
     - platform: state
-      entity_id:
-        - light.svetlo_obyvacka
-        - light.yeelight_colora_0xe8678c5
-        - light.esp8266_test_esp01_led
-        - light.esp8266_test_esp01_pwm_led
-        - switch.svetlo_obyvacka
-        - switch.svetlo_obyvacka_38
-        - switch.svetlo_obyvacka_9
-        - switch.svetlo_kuchyna
-        - switch.svetlo_spalna
+      entity_id: group.svetla_doma
       to: "on"
       id: svetlo_zapnute
     - platform: state
