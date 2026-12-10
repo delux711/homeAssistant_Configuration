@@ -15,6 +15,21 @@ automation: !include_dir_merge_list automations/
 # Custom templates (napr. binary senzory)
 template: !include_dir_merge_list templates/
 
+# Svetelné entity používané virtuálnym senzorom a automatizáciou cirkulácie.
+group:
+  svetla_doma:
+    name: Svetlá doma
+    entities:
+      - light.svetlo_obyvacka
+      - light.yeelight_colora_0xe8678c5
+      - light.esp8266_test_esp01_led
+      - light.esp8266_test_esp01_pwm_led
+      - switch.svetlo_obyvacka
+      - switch.svetlo_obyvacka_38
+      - switch.svetlo_obyvacka_9
+      - switch.svetlo_kuchyna
+      - switch.svetlo_spalna
+
 # Vlastné premenné (input_boolean)
 input_boolean: !include input_boolean.yaml
 
