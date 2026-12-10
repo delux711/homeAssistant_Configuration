@@ -9,7 +9,6 @@
            or is_state('input_boolean.pohyb_hore_state', 'on') }}
 
     - name: "Svetlá doma zapnuté"
-      default_entity_id: binary_sensor.svetla_doma_zapnute
       unique_id: svetla_doma_zapnute
       icon: mdi:lightbulb-group
       state: >
@@ -24,10 +23,43 @@
           'switch.svetlo_kuchyna',
           'switch.svetlo_spalna'
         ] %}
-        {% set lights = expand(ids) | list %}
-        {% if lights | count != ids | count
-              or lights | selectattr('state', 'in', ['unknown', 'unavailable']) | list | count > 0 %}
-          {{ none }}
-        {% else %}
-          {{ lights | selectattr('state', 'eq', 'on') | list | count > 0 }}
-        {% endif %}
+        {% set ns = namespace(any_on=false) %}
+        {% for entity_id in ids %}
+          {% if states(entity_id) == 'on' %}
+            {% set ns.any_on = true %}
+          {% endif %}
+        {% endfor %}
+        {{ ns.any_on }}
+      attributes:
+        svietiace_entity: >
+          {% set ids = [
+            'light.svetlo_obyvacka',
+            'light.yeelight_colora_0xe8678c5',
+            'light.esp8266_test_esp01_led',
+            'light.esp8266_test_esp01_pwm_led',
+            'switch.svetlo_obyvacka',
+            'switch.svetlo_obyvacka_38',
+            'switch.svetlo_obyvacka_9',
+            'switch.svetlo_kuchyna',
+            'switch.svetlo_spalna'
+          ] %}
+          {{ ids | select('is_state', 'on') | list }}
+        neznáme_nedostupné_entity: >
+          {% set ids = [
+            'light.svetlo_obyvacka',
+            'light.yeelight_colora_0xe8678c5',
+            'light.esp8266_test_esp01_led',
+            'light.esp8266_test_esp01_pwm_led',
+            'switch.svetlo_obyvacka',
+            'switch.svetlo_obyvacka_38',
+            'switch.svetlo_obyvacka_9',
+            'switch.svetlo_kuchyna',
+            'switch.svetlo_spalna'
+          ] %}
+          {% set ns = namespace(items=[]) %}
+          {% for entity_id in ids %}
+            {% if states(entity_id) in ['unknown', 'unavailable'] %}
+              {% set ns.items = ns.items + [entity_id] %}
+            {% endif %}
+          {% endfor %}
+          {{ ns.items }}
