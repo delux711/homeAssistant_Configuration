@@ -1,0 +1,166 @@
+NÁVOD: ZÁLOHOVANIE A OBNOVA HOME ASSISTANT NA ODROID-C5
+========================================================
+
+1. ČO SA ZÁLOHUJE
+-----------------
+Záloha obsahuje:
+- /HA                         Home Assistant vrátane .storage a databázy
+- /home/odroid/mosquitto      Mosquitto: konfigurácia, dáta a logy
+- /opt/esphome                ESPHome: konfigurácia a súbory
+- /root/ha-backup-metadata  informácie o Ubuntu a nastavení Docker kontajnerov
+
+Nejde o obraz celého eMMC. Ubuntu ani Docker samotný sa týmto nezálohujú.
+Pri obnove čistého systému ich treba najprv nainštalovať.
+
+2. PRVOTNÉ NASTAVENIE ZÁLOHOVACIEHO SKRIPTU
+------------------------------------------
+Ulož súbor ha_backup.sh napríklad do /home/odroid/ha_backup.sh.
+
+Potom vykonaj:
+
+sudo install -o root -g root -m 750 /home/odroid/ha_backup.sh /usr/local/sbin/ha_backup.sh
+
+Skontroluj, že USB je pripojené na /mnt/ha-backup a má UUID 8E5D-E8A5:
+
+findmnt /mnt/ha-backup
+
+Manuálne spustenie zálohy:
+
+sudo /usr/local/sbin/ha_backup.sh
+
+Zálohy sa ukladajú do:
+ /mnt/ha-backup/HomeAssistant/backups
+
+Skript si overí UUID USB disku, takže pri nepripojenom alebo inom disku
+nebude zapisovať do obyčajného adresára na internom eMMC.
+
+3. AUTOMATICKÉ DENNÉ ZÁLOHOVANIE O 03:00
+---------------------------------------
+Po úspešnom manuálnom otestovaní vytvor cron úlohu:
+
+sudo crontab -e
+
+Na koniec pridaj tento riadok:
+
+0 3 * * * /usr/local/sbin/ha_backup.sh >> /var/log/ha-backup.log 2>&1
+
+Ulož súbor. Záloha sa bude spúšťať každý deň o 03:00, ak je ODROID zapnutý
+a USB disk je pripojený a dostupný.
+
+Kontrola posledných záznamov:
+
+sudo tail -n 80 /var/log/ha-backup.log
+
+4. AKO FUNGUJE MAZANIE STARÝCH ZÁLOH
+-----------------------------------
+Skript najprv vytvorí novú zálohu na internom disku a overí ju.
+Až potom rieši miesto na USB a kopíruje zálohu.
+
+Ak na USB nie je dosť miesta, odstráni najstaršiu zálohu, ale ponechá
+aspoň jednu predchádzajúcu zálohu. Ak sa nová záloha nedá bezpečne uložiť,
+skončí chybou a poslednú existujúcu zálohu zachová.
+
+USB je FAT32, preto skript odmietne archív s veľkosťou 4 GB alebo viac.
+Archív je komprimovaný; FAT32 obmedzenie sa týka veľkosti jedného súboru.
+
+5. OBNOVA PO VÝMENE ALEBO PREINŠTALOVANÍ ODROIDU
+-----------------------------------------------
+Dôležité: najprv nainštaluj Ubuntu na ODROID-C5 a Docker. Obnovu rob až
+vtedy, keď máš pripojený USB disk a vieš, kde sa nachádza záložný archív.
+
+A. Zisti názov archívu:
+
+ls -lh /mnt/ha-backup/HomeAssistant/backups/
+
+B. Over archív (nahraď názov skutočným názvom):
+
+tar -tzf /mnt/ha-backup/HomeAssistant/backups/ha_backup_YYYY-MM-DD_HH-MM-SS.tar.gz
+
+C. Rozbaľ archív do koreňového adresára:
+
+sudo tar --numeric-owner --same-owner -xzpf \
+  /mnt/ha-backup/HomeAssistant/backups/ha_backup_YYYY-MM-DD_HH-MM-SS.tar.gz \
+  -C /
+
+Tým sa obnovia pôvodné adresáre /HA, /home/odroid/mosquitto a /opt/esphome.
+Použi účet odroid s rovnakým UID/GID ako na pôvodnom systéme, ak je to možné.
+Ak sa UID/GID líši, treba vlastníctvo obnovených adresárov skontrolovať.
+
+D. Stiahni Docker obrazy:
+
+sudo docker pull ghcr.io/home-assistant/home-assistant:stable
+sudo docker pull eclipse-mosquitto
+sudo docker pull esphome/esphome
+
+E. Vytvor kontajnery. Najprv Mosquitto:
+
+sudo docker run -d \
+  --name mosquitto \
+  --restart always \
+  --network host \
+  -v /home/odroid/mosquitto/data:/mosquitto/data \
+  -v /home/odroid/mosquitto/log:/mosquitto/log \
+  -v /home/odroid/mosquitto/config:/mosquitto/config \
+  eclipse-mosquitto \
+  /usr/sbin/mosquitto -c /mosquitto/config/mosquitto.conf
+
+Potom ESPHome:
+
+sudo docker run -d \
+  --name esphome \
+  --restart unless-stopped \
+  --network host \
+  -v /opt/esphome:/config \
+  esphome/esphome \
+  dashboard /config
+
+Nakoniec Home Assistant:
+
+sudo docker run -d \
+  --name homeassistant \
+  --restart unless-stopped \
+  --network host \
+  --privileged \
+  -v /HA:/config \
+  -v /run/dbus:/run/dbus:ro \
+  ghcr.io/home-assistant/home-assistant:stable
+
+Poznámka: Toto zodpovedá nastaveniu kontajnerov zistenému na pôvodnom ODROIDe.
+Ak sa v súbore /root/ha-backup-metadata/system-and-docker.txt v zálohe ukáže iná konfigurácia,
+pred vytvorením kontajnerov ju porovnaj a uprav príkazy podľa nej.
+
+6. KONTROLA PO OBNOVE
+---------------------
+Skontroluj stav:
+
+sudo docker ps -a
+
+Logy jednotlivých služieb:
+
+sudo docker logs --tail 100 mosquitto
+sudo docker logs --tail 100 esphome
+sudo docker logs --tail 100 homeassistant
+
+Potom otvor Home Assistant na:
+http://IP_ADRESA_ODROIDU:8123
+
+Over:
+- prihlásenie do Home Assistant,
+- MQTT integráciu a pripojenie zariadení,
+- ESPHome dashboard a dostupnosť zariadení,
+- automatizácie, entity a históriu.
+
+Ak sa zmenila IP adresa ODROIDu, uprav DHCP rezerváciu/router a prípadné
+konfigurácie, ktoré používajú starú IP adresu.
+
+7. DÔLEŽITÉ UPOZORNENIA
+----------------------
+- Záloha obsahuje citlivé údaje vrátane hesiel a tokenov. USB chráň pred
+  stratou a neoprávneným prístupom.
+- Pred obnovou nikdy nemaž pôvodnú zálohu. Najprv obnov systém a otestuj ho.
+- Skript počas vytvárania archívu krátko zastaví HA, ESPHome a Mosquitto.
+  Po vytvorení archívu ich znovu spustí.
+- Ak je ODROID vypnutý o 03:00, cron zálohu v daný deň nevykoná.
+- Tento postup nezálohuje celý Ubuntu systém, Docker Engine ani systémové
+  nastavenia mimo uvedených adresárov. Preto si ponechaj aj pôvodný obraz eMMC,
+  ktorý máš uložený na externom ADATA disku.
