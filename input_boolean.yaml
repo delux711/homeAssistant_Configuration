@@ -14,3 +14,6 @@ cirkulacka_povolena:
   name: "Cirkulačka povolená"
   initial: on
 
+cirkulacka_praca_nasledujuci_den:
+  name: "Zajtra idem do práce"
+

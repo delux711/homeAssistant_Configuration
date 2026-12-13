@@ -1,6 +1,6 @@
 - id: cirkulacka_inteligentne_riadenie
   alias: Cirkulačka – denné a večerné riadenie
-  description: Ranný režim, spustenie pri svetle a večerné vypnutie po 10 minútach tmy.
+  description: Ranný pracovný režim ovládaný prepínačom, spustenie pri svetle a večerné vypnutie po 10 minútach tmy.
   mode: queued
   max: 20
   trigger:
@@ -16,6 +16,9 @@
     - platform: time
       at: "21:00:00"
       id: vecerna_kontrola
+    - platform: time
+      at: "05:15:00"
+      id: prednastavit_pracovny_den
     - platform: state
       entity_id:
         - light.svetlo_obyvacka
@@ -39,10 +42,9 @@
         - conditions:
             - condition: trigger
               id: skore_rano_zapnut
-            - condition: time
-              weekday:
-                - tue
-                - wed
+            - condition: state
+              entity_id: input_boolean.cirkulacka_praca_nasledujuci_den
+              state: "on"
           sequence:
             - service: switch.turn_on
               target:
@@ -51,17 +53,28 @@
         - conditions:
             - condition: trigger
               id: skore_rano_vypnut
-            - condition: time
-              weekday:
-                - tue
-                - wed
             - condition: state
-              entity_id: binary_sensor.svetla_doma_zapnute
-              state: "off"
+              entity_id: input_boolean.cirkulacka_praca_nasledujuci_den
+              state: "on"
           sequence:
             - service: switch.turn_off
               target:
                 entity_id: switch.cirkulacka_zasuvka_broadlink
+            - service: input_boolean.turn_off
+              target:
+                entity_id: input_boolean.cirkulacka_praca_nasledujuci_den
+
+        - conditions:
+            - condition: trigger
+              id: prednastavit_pracovny_den
+            - condition: time
+              weekday:
+                - mon
+                - tue
+          sequence:
+            - service: input_boolean.turn_on
+              target:
+                entity_id: input_boolean.cirkulacka_praca_nasledujuci_den
 
         - conditions:
             - condition: trigger
