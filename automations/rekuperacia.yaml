@@ -82,7 +82,7 @@
                 - thu
                 - fri
             - condition: state
-              entity_id: input_boolean.rekuperackaPracTimer1
+              entity_id: input_boolean.rekuperacia_cas_07_05
               state: "on"
             - condition: template
               value_template: >
@@ -110,7 +110,7 @@
                 - thu
                 - fri
             - condition: state
-              entity_id: input_boolean.rekuperackaPracTimer2
+              entity_id: input_boolean.rekuperacia_cas_07_45
               state: "on"
             - condition: template
               value_template: >
@@ -135,7 +135,7 @@
                 - sat
                 - sun
             - condition: state
-              entity_id: input_boolean.rekuperackaPracTimer3
+              entity_id: input_boolean.rekuperacia_cas_09_00
               state: "on"
             - condition: template
               value_template: >
@@ -160,7 +160,7 @@
                 - sat
                 - sun
             - condition: state
-              entity_id: input_boolean.rekuperackaPracTimer4
+              entity_id: input_boolean.rekuperacia_cas_09_30
               state: "on"
             - condition: template
               value_template: >
@@ -181,7 +181,7 @@
             - condition: trigger
               id: denne_21_00
             - condition: state
-              entity_id: input_boolean.rekuperackaPracTimer5
+              entity_id: input_boolean.rekuperacia_cas_21_00
               state: "on"
             - condition: template
               value_template: >
@@ -202,7 +202,7 @@
             - condition: trigger
               id: denne_22_00
             - condition: state
-              entity_id: input_boolean.rekuperackaPracTimer6
+              entity_id: input_boolean.rekuperacia_cas_22_00
               state: "on"
           sequence:
             - service: switch.turn_off
