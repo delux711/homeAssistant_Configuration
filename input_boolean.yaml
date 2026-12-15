@@ -45,19 +45,19 @@ rekuperacia_cas_22_00:
   name: "Rekuperácia – denne 22:00 vypnúť"
   initial: on
 
-rekuperackaPracTimer7:
+rekuperacia_cas_timer7:
   name: "Rekuperácia – časový prepínač 7"
   initial: off
 
-rekuperackaPracTimer8:
+rekuperacia_cas_timer8:
   name: "Rekuperácia – časový prepínač 8"
   initial: off
 
-rekuperackaPracTimer9:
+rekuperacia_cas_timer9:
   name: "Rekuperácia – časový prepínač 9"
   initial: off
 
-rekuperackaPracTimer10:
+rekuperacia_cas_timer10:
   name: "Rekuperácia – časový prepínač 10"
   initial: off
 
