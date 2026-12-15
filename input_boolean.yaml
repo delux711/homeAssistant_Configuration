@@ -21,3 +21,27 @@ rekuperacka_bola_zapnuta_kvuli_znecisteniu:
   name: "Rekuperačka bola zapnutá pred vypnutím kvôli znečisteniu"
   initial: off
 
+rekuperacia_cas_07_05:
+  name: "Rekuperácia – PO-PI 7:05 na 100%"
+  initial: on
+
+rekuperacia_cas_07_45:
+  name: "Rekuperácia – PO-PI 7:45 na 14%"
+  initial: on
+
+rekuperacia_cas_09_00:
+  name: "Rekuperácia – víkend 9:00 na 100%"
+  initial: on
+
+rekuperacia_cas_09_30:
+  name: "Rekuperácia – víkend 9:30 na 14%"
+  initial: on
+
+rekuperacia_cas_21_00:
+  name: "Rekuperácia – denne 21:00 na 14%"
+  initial: on
+
+rekuperacia_cas_22_00:
+  name: "Rekuperácia – denne 22:00 vypnúť"
+  initial: on
+
