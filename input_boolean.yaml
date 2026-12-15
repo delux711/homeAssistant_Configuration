@@ -17,3 +17,7 @@ cirkulacka_povolena:
 cirkulacka_praca_nasledujuci_den:
   name: "Zajtra idem do práce"
 
+rekuperacka_bola_zapnuta_kvuli_znecisteniu:
+  name: "Rekuperačka bola zapnutá pred vypnutím kvôli znečisteniu"
+  initial: off
+

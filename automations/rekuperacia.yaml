@@ -1,0 +1,47 @@
+- id: rekuperacka_kontrola_znecistenia
+  alias: Rekuperácia – kontrola znečistenia ovzdušia v Krompachoch
+  description: Pri PM10 nad 180 alebo PM2.5 nad 140 vypne rekuperačku a zapamätá si jej predchádzajúci stav. Po zlepšení oboch hodnôt ju obnoví.
+  mode: restart
+  trigger:
+    - platform: state
+      entity_id:
+        - sensor.shmu_krompachy_pm10
+        - sensor.shmu_krompachy_pm2
+    - platform: homeassistant
+      event: start
+  action:
+    - variables:
+        pm10: "{{ states('sensor.shmu_krompachy_pm10') | float(-1) }}"
+        pm2: >
+          {{ [
+            states('sensor.shmu_krompachy_pm2') | float(-1)
+          ] | max }}
+    - choose:
+        - conditions:
+            - condition: template
+              value_template: "{{ pm10 > 180 or pm2 > 140 }}"
+          sequence:
+            - choose:
+                - conditions:
+                    - condition: state
+                      entity_id: switch.bsk_zephyr_8_power
+                      state: "on"
+                  sequence:
+                    - service: input_boolean.turn_on
+                      target:
+                        entity_id: input_boolean.rekuperacka_bola_zapnuta_kvuli_znecisteniu
+                    - service: switch.turn_off
+                      target:
+                        entity_id: switch.bsk_zephyr_8_power
+      default:
+        - condition: template
+          value_template: "{{ pm10 >= 0 and pm10 <= 180 and pm2 >= 0 and pm2 <= 140 }}"
+        - condition: state
+          entity_id: input_boolean.rekuperacka_bola_zapnuta_kvuli_znecisteniu
+          state: "on"
+        - service: switch.turn_on
+          target:
+            entity_id: switch.bsk_zephyr_8_power
+        - service: input_boolean.turn_off
+          target:
+            entity_id: input_boolean.rekuperacka_bola_zapnuta_kvuli_znecisteniu
