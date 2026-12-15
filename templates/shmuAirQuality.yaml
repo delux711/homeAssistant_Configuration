@@ -1,0 +1,99 @@
+- sensor:
+    - name: "SHMU Krompachy PM10"
+      unique_id: shmu_krompachy_pm10
+      unit_of_measurement: "µg/m³"
+      state: >
+        {% if has_value('sensor.shmu_krompachy_raw') %}
+          {% set raw = (states('sensor.shmu_krompachy_raw') | from_json) %}
+          {{ raw.pm10 | default('unknown') }}
+        {% else %}
+          unknown
+        {% endif %}
+
+    - name: "SHMU Krompachy PM2.5"
+      unique_id: shmu_krompachy_pm2_5
+      unit_of_measurement: "µg/m³"
+      state: >
+        {% if has_value('sensor.shmu_krompachy_raw') %}
+          {% set raw = states('sensor.shmu_krompachy_raw') | from_json %}
+          {{ raw.pm2 | default('unknown') }}
+        {% else %}
+          unknown
+        {% endif %}
+
+    - name: "SHMU Krompachy O3"
+      unique_id: shmu_krompachy_o3
+      unit_of_measurement: "µg/m³"
+      state: >
+        {% if has_value('sensor.shmu_krompachy_raw') %}
+          {% set raw = states('sensor.shmu_krompachy_raw') | from_json %}
+          {{ raw.o3 | default('unknown') }}
+        {% else %}
+          unknown
+        {% endif %}
+
+    - name: "SHMU Krompachy NO2"
+      unique_id: shmu_krompachy_no2
+      unit_of_measurement: "µg/m³"
+      state: >
+        {% if has_value('sensor.shmu_krompachy_raw') %}
+          {% set raw = states('sensor.shmu_krompachy_raw') | from_json %}
+          {{ raw.no2 | default('unknown') }}
+        {% else %}
+          unknown
+        {% endif %}
+
+    - name: "SHMU Krompachy NOX"
+      unique_id: shmu_krompachy_nox
+      unit_of_measurement: "µg/m³"
+      state: >
+        {% if has_value('sensor.shmu_krompachy_raw') %}
+          {% set raw = states('sensor.shmu_krompachy_raw') | from_json %}
+          {{ raw.nox | default('unknown') }}
+        {% else %}
+          unknown
+        {% endif %}
+
+    - name: "SHMU Krompachy SO2"
+      unique_id: shmu_krompachy_so2
+      unit_of_measurement: "µg/m³"
+      state: >
+        {% if has_value('sensor.shmu_krompachy_raw') %}
+          {% set raw = states('sensor.shmu_krompachy_raw') | from_json %}
+          {{ raw.so2 | default('unknown') }}
+        {% else %}
+          unknown
+        {% endif %}
+
+    - name: "SHMU Krompachy CO"
+      unique_id: shmu_krompachy_co
+      unit_of_measurement: "µg/m³"
+      state: >
+        {% if has_value('sensor.shmu_krompachy_raw') %}
+          {% set raw = states('sensor.shmu_krompachy_raw') | from_json %}
+          {{ raw.co | default('unknown') }}
+        {% else %}
+          unknown
+        {% endif %}
+
+    - name: "SHMU Krompachy BZN"
+      unique_id: shmu_krompachy_bzn
+      unit_of_measurement: "µg/m³"
+      state: >
+        {% if has_value('sensor.shmu_krompachy_raw') %}
+          {% set raw = states('sensor.shmu_krompachy_raw') | from_json %}
+          {{ raw.bzn | default('unknown') }}
+        {% else %}
+          unknown
+        {% endif %}
+
+    - name: "SHMU Krompachy Hg"
+      unique_id: shmu_krompachy_hg
+      unit_of_measurement: "ng/m³"
+      state: >
+        {% if has_value('sensor.shmu_krompachy_raw') %}
+          {% set raw = states('sensor.shmu_krompachy_raw') | from_json %}
+          {{ raw.hg | default('unknown') }}
+        {% else %}
+          unknown
+        {% endif %}

@@ -17,3 +17,47 @@ cirkulacka_povolena:
 cirkulacka_praca_nasledujuci_den:
   name: "Zajtra idem do práce"
 
+rekuperacka_vypnuta_kvuli_znecisteniu:
+  name: "Rekuperačka je vypnutá kvôli znečisteniu"
+  initial: off
+
+rekuperacia_cas_07_05:
+  name: "Rekuperácia – PO-PI 7:05 na 100%"
+  initial: on
+
+rekuperacia_cas_07_45:
+  name: "Rekuperácia – PO-PI 7:45 na 14%"
+  initial: on
+
+rekuperacia_cas_09_00:
+  name: "Rekuperácia – víkend 9:00 na 100%"
+  initial: on
+
+rekuperacia_cas_09_30:
+  name: "Rekuperácia – víkend 9:30 na 14%"
+  initial: on
+
+rekuperacia_cas_21_00:
+  name: "Rekuperácia – denne 21:00 na 14%"
+  initial: on
+
+rekuperacia_cas_22_00:
+  name: "Rekuperácia – denne 22:00 vypnúť"
+  initial: on
+
+rekuperacia_cas_timer7:
+  name: "Rekuperácia – časový prepínač 7"
+  initial: off
+
+rekuperacia_cas_timer8:
+  name: "Rekuperácia – časový prepínač 8"
+  initial: off
+
+rekuperacia_cas_timer9:
+  name: "Rekuperácia – časový prepínač 9"
+  initial: off
+
+rekuperacia_cas_timer10:
+  name: "Rekuperácia – časový prepínač 10"
+  initial: off
+
