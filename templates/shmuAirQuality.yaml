@@ -11,7 +11,7 @@
         {% endif %}
 
     - name: "SHMU Krompachy PM2.5"
-      unique_id: shmu_krompachy_pm2
+      unique_id: shmu_krompachy_pm2_5
       unit_of_measurement: "µg/m³"
       state: >
         {% if has_value('sensor.shmu_krompachy_raw') %}
