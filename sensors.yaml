@@ -32,6 +32,7 @@
           {% for item in station.data %}
             {% if item.pollutant_id == pollutant_id
                and item.value is not none
+               and is_number(item.value)
                and item.dt | int > latest.dt %}
               {% set latest.dt = item.dt | int %}
               {% set latest.value = item.value | float %}
