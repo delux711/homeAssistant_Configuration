@@ -5,3 +5,41 @@
   sampling_size: 10
   max_age:
     minutes: 30
+
+- platform: rest
+  name: SHMU Krompachy Raw
+  unique_id: shmu_krompachy_raw
+  resource: "https://www.shmu.sk/api/v1/airquality/getdata?history=24&station_meta=1&without_extras=1"
+  scan_interval: 900
+  timeout: 20
+  value_template: >
+    {% set pollutants = {
+      'pm10': 't24001',
+      'pm2': 't39001',
+      'o3': 't08017',
+      'no2': 't03017',
+      'nox': 't35017',
+      'so2': 't01017',
+      'co': 't04016',
+      'bzn': 'tv4017',
+      'hg': 't85026'
+    } %}
+    {% set ns = namespace(values={}) %}
+    {% for station in value_json %}
+      {% if station.station.station_name == 'Krompachy, SNP' %}
+        {% for name, pollutant_id in pollutants.items() %}
+          {% set latest = namespace(dt=0, value=none) %}
+          {% for item in station.data %}
+            {% if item.pollutant_id == pollutant_id
+               and item.value is not none
+               and is_number(item.value)
+               and item.dt | int > latest.dt %}
+              {% set latest.dt = item.dt | int %}
+              {% set latest.value = item.value | float %}
+            {% endif %}
+          {% endfor %}
+          {% set ns.values = ns.values | combine({name: latest.value}) %}
+        {% endfor %}
+      {% endif %}
+    {% endfor %}
+    {{ ns.values | to_json }}
